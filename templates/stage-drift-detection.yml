@@ -1,0 +1,9 @@
+name: Stage - Drift Detection
+on: [workflow_call]
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: bash scripts/run-drift-check.sh

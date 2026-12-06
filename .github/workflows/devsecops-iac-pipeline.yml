@@ -1,0 +1,30 @@
+name: DevSecOps IaC Pipeline
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 2 * * *"
+
+jobs:
+  validate:
+    uses: ./.github/workflows/stage-validate.yml
+
+  security-scan:
+    needs: validate
+    uses: ./.github/workflows/stage-security-scan.yml
+
+  cost-estimation:
+    needs: security-scan
+    uses: ./.github/workflows/stage-cost-estimation.yml
+
+  apply:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: cost-estimation
+    uses: ./.github/workflows/stage-apply.yml
+
+  drift-detection:
+    if: github.event_name == 'schedule'
+    uses: ./.github/workflows/stage-drift-detection.yml
